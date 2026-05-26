@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ICO Commercial - Industrial Comp Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #f7f8fa;
+      --row-alt: #f6f7f9;
+      --text: #1a2744;
+      --muted: #667085;
+      --border: #d9dee8;
+      --accent: #0d7377;
+      --accent-dark: #095e62;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --gray: #6b7280;
+      --gray-bg: #eef0f3;
+      --shadow: 0 12px 30px rgba(26, 39, 68, 0.08);
+      --shadow-soft: 0 5px 18px rgba(26, 39, 68, 0.07);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 54px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 340px);
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 26px;
+    }
+
+    .brand-kicker {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .api-panel {
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    input {
+      min-height: 42px;
+      padding: 9px 11px;
+    }
+
+    textarea {
+      min-height: 320px;
+      padding: 14px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 115, 119, 0.15);
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 0 0 24px;
+    }
+
+    .step-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+      background: var(--surface-alt);
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .step-pill.active {
+      border-color: var(--accent);
+      color: #ffffff;
+      background: var(--accent);
+    }
+
+    .panel,
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h2,
+    h3 {
+      margin: 0;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: clamp(1.35rem, 2.6vw, 2rem);
+    }
+
+    h3 {
+      font-size: 1.08rem;
+    }
+
+    .helper {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field-grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      color: #ffffff;
+      background: var(--accent);
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .button:hover {
+      background: var(--accent-dark);
+      box-shadow: var(--shadow-soft);
+      transform: translateY(-1px);
+    }
+
+    .button.secondary {
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .button.secondary:hover {
+      background: var(--surface-alt);
+    }
+
+    .button.danger {
+      background: var(--danger);
+    }
+
+    .button.danger:hover {
+      background: #b91c1c;
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: 0.68;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      border-top-color: #ffffff;
+      border-radius: 999px;
+      animation: spin 800ms linear infinite;
+    }
+
+    .spinner.dark {
+      border-color: rgba(13, 115, 119, 0.2);
+      border-top-color: var(--accent);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      border-radius: var(--radius);
+      color: #991b1b;
+      background: #fef2f2;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .section-spacer {
+      margin-top: 22px;
+    }
+
+    .count-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: var(--accent);
+      background: rgba(13, 115, 119, 0.1);
+      font-size: 0.86rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      min-width: 0;
+      font-weight: 800;
+    }
+
+    .card-title span {
+      display: block;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .icon-button {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius);
+      color: #ffffff;
+      background: var(--danger);
+      cursor: pointer;
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .small-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .tooltip-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .tip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      color: #ffffff;
+      background: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: help;
+      position: relative;
+    }
+
+    .tip::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      z-index: 5;
+      width: min(260px, 78vw);
+      padding: 9px 10px;
+      border-radius: var(--radius);
+      color: #ffffff;
+      background: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.35;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(4px);
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+
+    .tip:hover::after,
+    .tip:focus::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      background: #ffffff;
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--text);
+      background: #eef3f4;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--row-alt);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge.success {
+      background: var(--success);
+    }
+
+    .badge.danger {
+      background: var(--danger);
+    }
+
+    .badge.gray {
+      color: var(--gray);
+      background: var(--gray-bg);
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .grade-card {
+      padding: 22px;
+      text-align: center;
+    }
+
+    .grade-letter {
+      margin: 6px 0;
+      color: var(--accent);
+      font-size: clamp(4rem, 12vw, 7.5rem);
+      font-weight: 800;
+      line-height: 0.9;
+    }
+
+    .grade-score {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .bars {
+      display: grid;
+      gap: 14px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr) 74px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .bar-label {
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .bar-track {
+      height: 16px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e8ecf2;
+    }
+
+    .bar-fill {
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+      background: var(--gray);
+    }
+
+    .bar-fill.success {
+      background: var(--success);
+    }
+
+    .bar-fill.danger {
+      background: var(--danger);
+    }
+
+    .bar-value {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .summary-box {
+      min-height: 108px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .loading-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    @media (max-width: 820px) {
+      .topbar,
+      .field-grid,
+      .field-grid.three,
+      .cards-grid,
+      .report-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .panel-header {
+        display: block;
+      }
+
+      .count-chip {
+        margin-top: 12px;
+      }
+
+      .stepper {
+        grid-template-columns: 1fr;
+      }
+
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .bar-value {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        padding: 20px 14px 42px;
+      }
+
+      .small-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .button {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      body {
+        color: #000000;
+        background: #ffffff;
+      }
+
+      .app {
+        max-width: none;
+        padding: 0;
+      }
+
+      .api-panel,
+      .stepper,
+      .no-print,
+      .error,
+      .loading-line,
+      #step1,
+      #step2 {
+        display: none !important;
+      }
+
+      .topbar {
+        display: block;
+        margin-bottom: 18px;
+      }
+
+      .subtitle {
+        display: none;
+      }
+
+      .panel,
+      .card,
+      .summary-box {
+        border-color: #cccccc;
+        box-shadow: none;
+      }
+
+      .panel {
+        padding: 0;
+        border: 0;
+      }
+
+      #step3 {
+        display: block !important;
+      }
+
+      table {
+        min-width: 0;
+      }
+
+      th,
+      td {
+        padding: 9px;
+      }
+
+      .report-grid {
+        grid-template-columns: 220px 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <p class="brand-kicker">ICO Commercial</p>
+        <h1>Industrial Comp Analyzer</h1>
+        <p class="subtitle">Extract industrial sale comps, benchmark a subject property, and produce a clean broker-ready analysis report.</p>
+      </div>
+      <div class="api-panel">
+        <label for="workerUrl">Cloudflare Worker URL</label>
+        <input id="workerUrl" type="url" autocomplete="off" placeholder="https://your-worker.your-subdomain.workers.dev" aria-describedby="apiHelp">
+        <p id="apiHelp" class="helper">Leave blank when this page is hosted on the same Worker domain.</p>
+      </div>
+    </header>
+
+    <nav class="stepper" aria-label="Analysis steps">
+      <div class="step-pill active" data-step-pill="1">Step 1 / Paste Comps</div>
+      <div class="step-pill" data-step-pill="2">Step 2 / Review & Edit</div>
+      <div class="step-pill" data-step-pill="3">Step 3 / Analysis Report</div>
+    </nav>
+
+    <section id="step1" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Paste Comps</h2>
+          <p class="helper">Paste raw industrial property comp data copied from CoStar, a spreadsheet, or any text source.</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="rawComps">Raw Comp Data</label>
+        <textarea id="rawComps" placeholder="Paste sale comps here..."></textarea>
+      </div>
+
+      <div class="field section-spacer">
+        <label for="subjectName">Subject Property Address / Name</label>
+        <input id="subjectName" type="text" placeholder="Example: 1250 Industrial Pkwy, Dallas, TX">
+      </div>
+
+      <div class="actions no-print">
+        <button id="parseButton" class="button" type="button">Parse Comps</button>
+      </div>
+      <div id="parseError" class="error hidden"></div>
+    </section>
+
+    <section id="step2" class="panel hidden">
+      <div class="panel-header">
+        <div>
+          <h2>Review & Edit Comps</h2>
+          <p class="helper">Correct the extracted fields, add missing comps, and enter subject property values and target criteria.</p>
+        </div>
+        <span id="compCount" class="count-chip">0 comps loaded</span>
+      </div>
+
+      <div class="actions no-print" style="margin-top: 0; margin-bottom: 18px;">
+        <button id="backToStep1" class="button secondary" type="button">Back</button>
+        <button id="addComp" class="button secondary" type="button">Add Comp Manually</button>
+      </div>
+
+      <div id="compCards" class="cards-grid"></div>
+
+      <div class="section-spacer">
+        <h3>Subject Property Values</h3>
+        <p class="helper">Paste subject property text to extract values with AI, or enter the subject property metrics manually.</p>
+        <div class="field section-spacer">
+          <label for="rawSubject">Raw Subject Property Data</label>
+          <textarea id="rawSubject" placeholder="Paste subject property details here..."></textarea>
+        </div>
+        <div class="actions no-print">
+          <button id="parseSubjectButton" class="button secondary" type="button">Parse Subject Property</button>
+        </div>
+        <div id="subjectParseError" class="error hidden"></div>
+        <div id="subjectValues" class="field-grid three section-spacer"></div>
+      </div>
+
+      <div class="section-spacer">
+        <h3>Subject Property Targets</h3>
+        <p class="helper">Set the investor criteria for deal scoring.</p>
+        <div id="targetValues" class="field-grid three section-spacer"></div>
+      </div>
+
+      <div class="actions no-print">
+        <button id="analyzeButton" class="button" type="button">Analyze Deal</button>
+      </div>
+      <div id="analyzeError" class="error hidden"></div>
+    </section>
+
+    <section id="step3" class="panel hidden">
+      <div class="panel-header">
+        <div>
+          <h2>Analysis Report</h2>
+          <p id="reportSubject" class="helper"></p>
+        </div>
+      </div>
+
+      <div class="actions no-print" style="margin-top: 0; margin-bottom: 18px;">
+        <button id="backToStep2" class="button secondary" type="button">Back</button>
+        <button id="exportReport" class="button secondary" type="button">Export Report</button>
+      </div>
+
+      <section>
+        <h3>Section A - Market Averages Table</h3>
+        <div class="table-wrap section-spacer">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Market Average</th>
+                <th>Subject Property Value</th>
+                <th>Your Target</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="marketTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section-spacer">
+        <h3>Section B - Deal Grade</h3>
+        <div class="report-grid section-spacer">
+          <div class="card grade-card">
+            <div class="helper">Deal Grade</div>
+            <div id="gradeLetter" class="grade-letter">-</div>
+            <div id="gradeScore" class="grade-score">No scorable targets</div>
+          </div>
+          <div class="card">
+            <div id="barChart" class="bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-spacer">
+        <h3>AI Deal Summary</h3>
+        <div id="summaryBox" class="summary-box section-spacer">
+          <span class="loading-line"><span class="spinner dark"></span>Generating deal summary...</span>
+        </div>
+        <div id="summaryError" class="error hidden"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_WORKER_BASE_URL = "";
+    const compFields = [
+      { key: "address", label: "Address", type: "text" },
+      { key: "sale_price", label: "Sale Price ($)", type: "number" },
+      { key: "price_per_sqft", label: "Price Per Sq Ft ($/sqft)", type: "number" },
+      { key: "building_size_sqft", label: "Building Size (sqft)", type: "number" },
+      { key: "land_size_acres", label: "Land Size (acres)", type: "number" },
+      { key: "year_built", label: "Year Built", type: "number" },
+      { key: "cap_rate", label: "Cap Rate (%)", type: "number" },
+      { key: "clear_height_ft", label: "Clear Height (ft)", type: "number" },
+      { key: "dock_doors", label: "Dock Doors", type: "number" },
+      { key: "occupancy_rate", label: "Occupancy Rate (%)", type: "number" },
+      { key: "sale_date", label: "Sale Date", type: "text" },
+      { key: "property_type", label: "Property Type", type: "text" }
+    ];
+
+    const metrics = [
+      {
+        key: "price_per_sqft",
+        subjectKey: "price_per_sqft",
+        targetKey: "target_max_price_per_sqft",
+        label: "Price Per Sq Ft",
+        targetLabel: "Target Max Price Per Sq Ft ($/sqft)",
+        tooltip: "Maximum price per square foot the investor is willing to pay.",
+        direction: "max",
+        decimals: 2,
+        prefix: "$"
+      },
+      {
+        key: "building_size_sqft",
+        subjectKey: "building_size_sqft",
+        targetKey: "target_min_building_size",
+        label: "Building Size",
+        targetLabel: "Target Min Building Size (sqft)",
+        tooltip: "Minimum building size required for the subject to match the acquisition criteria.",
+        direction: "min",
+        decimals: 0,
+        suffix: " sqft"
+      },
+      {
+        key: "cap_rate",
+        subjectKey: "cap_rate",
+        targetKey: "target_max_cap_rate",
+        label: "Cap Rate",
+        targetLabel: "Target Max Cap Rate (%)",
+        tooltip: "Maximum cap rate threshold for the deal screen.",
+        direction: "max",
+        decimals: 2,
+        suffix: "%"
+      },
+      {
+        key: "clear_height_ft",
+        subjectKey: "clear_height_ft",
+        targetKey: "target_min_clear_height",
+        label: "Clear Height",
+        targetLabel: "Target Min Clear Height (ft)",
+        tooltip: "Minimum clear height needed for tenant demand or investor criteria.",
+        direction: "min",
+        decimals: 1,
+        suffix: " ft"
+      },
+      {
+        key: "dock_doors",
+        subjectKey: "dock_doors",
+        targetKey: "target_min_dock_doors",
+        label: "Dock Doors",
+        targetLabel: "Target Min Dock Doors",
+        tooltip: "Minimum dock door count required for functional industrial use.",
+        direction: "min",
+        decimals: 0
+      },
+      {
+        key: "year_built",
+        subjectKey: "year_built",
+        targetKey: "target_max_year_built",
+        label: "Year Built",
+        targetLabel: "Target Max Year Built (to find value-add)",
+        tooltip: "Latest acceptable year built when screening for older value-add properties.",
+        direction: "max",
+        decimals: 0
+      },
+      {
+        key: "occupancy_rate",
+        subjectKey: "occupancy_rate",
+        targetKey: "target_min_occupancy_rate",
+        label: "Occupancy Rate",
+        targetLabel: "Target Min Occupancy Rate (%)",
+        tooltip: "Minimum occupancy rate required for the investor's income stability target.",
+        direction: "min",
+        decimals: 1,
+        suffix: "%"
+      }
+    ];
+
+    const state = {
+      workerBaseUrl: "",
+      currentStep: 1,
+      comps: [],
+      subjectName: "",
+      subjectValues: {},
+      targetValues: {},
+      marketAverages: {},
+      statuses: [],
+      grade: { letter: "-", percent: null, met: 0, total: 0 }
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    const workerUrlInput = $("#workerUrl");
+    const rawCompsInput = $("#rawComps");
+    const rawSubjectInput = $("#rawSubject");
+    const subjectNameInput = $("#subjectName");
+    const parseButton = $("#parseButton");
+    const parseSubjectButton = $("#parseSubjectButton");
+    const parseError = $("#parseError");
+    const subjectParseError = $("#subjectParseError");
+    const analyzeError = $("#analyzeError");
+    const summaryError = $("#summaryError");
+
+    function blankComp() {
+      return {
+        address: "",
+        sale_price: null,
+        price_per_sqft: null,
+        building_size_sqft: null,
+        land_size_acres: null,
+        year_built: null,
+        cap_rate: null,
+        clear_height_ft: null,
+        dock_doors: null,
+        occupancy_rate: null,
+        sale_date: "",
+        property_type: "Industrial"
+      };
+    }
+
+    function showError(element, message) {
+      element.textContent = message;
+      element.classList.remove("hidden");
+    }
+
+    function clearError(element) {
+      element.textContent = "";
+      element.classList.add("hidden");
+    }
+
+    function setButtonLoading(button, isLoading, loadingText, normalText) {
+      button.disabled = isLoading;
+      button.innerHTML = isLoading ? `<span class="spinner" aria-hidden="true"></span>${loadingText}` : normalText;
+    }
+
+    function goToStep(step) {
+      state.currentStep = step;
+      [1, 2, 3].forEach((stepNumber) => {
+        $(`#step${stepNumber}`).classList.toggle("hidden", stepNumber !== step);
+        $(`[data-step-pill="${stepNumber}"]`).classList.toggle("active", stepNumber === step);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function normalizeNumber(value) {
+      if (value === null || value === undefined || value === "") return null;
+      if (typeof value === "number") return Number.isFinite(value) ? value : null;
+      const cleaned = String(value).replace(/[$,%\s,]/g, "");
+      if (cleaned === "") return null;
+      const number = Number(cleaned);
+      return Number.isFinite(number) ? number : null;
+    }
+
+    function normalizeComp(comp) {
+      const normalized = blankComp();
+      compFields.forEach((field) => {
+        const value = comp && Object.prototype.hasOwnProperty.call(comp, field.key) ? comp[field.key] : normalized[field.key];
+        normalized[field.key] = field.type === "number" ? normalizeNumber(value) : (value === null || value === undefined ? "" : String(value));
+      });
+      if (!normalized.property_type) normalized.property_type = "Industrial";
+      return normalized;
+    }
+
+    function parseOpenAIJson(content) {
+      const trimmed = content.trim();
+      const withoutFence = trimmed
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+      const firstBracket = withoutFence.indexOf("[");
+      const lastBracket = withoutFence.lastIndexOf("]");
+      const jsonText = firstBracket >= 0 && lastBracket >= firstBracket ? withoutFence.slice(firstBracket, lastBracket + 1) : withoutFence;
+      const parsed = JSON.parse(jsonText);
+      if (!Array.isArray(parsed)) {
+        throw new Error("The response was valid JSON but not a JSON array.");
+      }
+      return parsed;
+    }
+
+    function getWorkerBaseUrl() {
+      const enteredUrl = state.workerBaseUrl.trim().replace(/\/+$/, "");
+      if (enteredUrl) return enteredUrl;
+      if (DEFAULT_WORKER_BASE_URL) return DEFAULT_WORKER_BASE_URL.replace(/\/+$/, "");
+      if (window.location.protocol === "file:") {
+        throw new Error("Enter your deployed Cloudflare Worker URL before continuing.");
+      }
+      return "";
+    }
+
+    async function callWorker(path, requestPayload) {
+      const baseUrl = getWorkerBaseUrl();
+      const response = await fetch(`${baseUrl}${path}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(requestPayload)
+      });
+
+      let responsePayload = null;
+      try {
+        responsePayload = await response.json();
+      } catch (error) {
+        throw new Error("The Worker returned a response that could not be read.");
+      }
+
+      if (!response.ok) {
+        const apiMessage = responsePayload && responsePayload.error && responsePayload.error.message ? responsePayload.error.message : `Request failed with status ${response.status}.`;
+        throw new Error(apiMessage);
+      }
+
+      const content = responsePayload && responsePayload.content;
+      if (!content) {
+        throw new Error("The Worker returned an empty response.");
+      }
+      return content;
+    }
+
+    async function parseComps() {
+      clearError(parseError);
+      state.workerBaseUrl = workerUrlInput.value.trim();
+      state.subjectName = subjectNameInput.value.trim();
+      const rawText = rawCompsInput.value.trim();
+
+      if (!rawText) {
+        showError(parseError, "Paste raw comp data before parsing.");
+        return;
+      }
+
+      setButtonLoading(parseButton, true, "Parsing...", "Parse Comps");
+      try {
+        const content = await callWorker("/api/parse-comps", {
+          rawText
+        });
+        state.comps = parseOpenAIJson(content).map(normalizeComp);
+        if (!state.comps.length) {
+          state.comps = [blankComp()];
+        }
+        renderStep2();
+        goToStep(2);
+      } catch (error) {
+        showError(parseError, `Unable to parse comps: ${error.message}`);
+      } finally {
+        setButtonLoading(parseButton, false, "Parsing...", "Parse Comps");
+      }
+    }
+
+    async function parseSubjectProperty() {
+      clearError(subjectParseError);
+      syncAllEditableData();
+      state.workerBaseUrl = workerUrlInput.value.trim();
+      const rawText = rawSubjectInput.value.trim();
+
+      if (!rawText) {
+        showError(subjectParseError, "Paste subject property data before parsing.");
+        return;
+      }
+
+      setButtonLoading(parseSubjectButton, true, "Parsing...", "Parse Subject Property");
+      try {
+        const content = await callWorker("/api/parse-comps", {
+          rawText
+        });
+        const parsed = parseOpenAIJson(content).map(normalizeComp);
+        if (!parsed.length) {
+          throw new Error("No subject property was found in the pasted text.");
+        }
+
+        applyParsedSubject(parsed[0]);
+        renderSubjectInputs();
+        if (parsed[0].address && !subjectNameInput.value.trim()) {
+          subjectNameInput.value = parsed[0].address;
+        }
+      } catch (error) {
+        showError(subjectParseError, `Unable to parse subject property: ${error.message}`);
+      } finally {
+        setButtonLoading(parseSubjectButton, false, "Parsing...", "Parse Subject Property");
+      }
+    }
+
+    function applyParsedSubject(subject) {
+      metrics.forEach((metric) => {
+        const value = normalizeNumber(subject[metric.key]);
+        state.subjectValues[metric.subjectKey] = value;
+      });
+      if (subject.address) {
+        state.subjectName = subject.address;
+      }
+    }
+
+    function renderStep2() {
+      renderCompCards();
+      renderSubjectInputs();
+      renderTargetInputs();
+      updateCompCount();
+    }
+
+    function updateCompCount() {
+      const count = state.comps.length;
+      $("#compCount").textContent = `${count} ${count === 1 ? "comp" : "comps"} loaded`;
+    }
+
+    function renderCompCards() {
+      const container = $("#compCards");
+      container.innerHTML = "";
+      state.comps.forEach((comp, index) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const title = comp.address || `Comp ${index + 1}`;
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="card-title">Comp ${index + 1}<span data-card-title="${index}">${escapeHtml(title)}</span></div>
+            <button class="icon-button no-print" type="button" title="Delete comp" aria-label="Delete comp ${index + 1}" data-delete-comp="${index}">x</button>
+          </div>
+          <div class="small-grid">
+            ${compFields.map((field) => `
+              <div class="field">
+                <label for="comp-${index}-${field.key}">${field.label}</label>
+                <input id="comp-${index}-${field.key}" data-comp-index="${index}" data-comp-field="${field.key}" type="${field.type}" step="any" value="${escapeAttr(comp[field.key] ?? "")}">
+              </div>
+            `).join("")}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderSubjectInputs() {
+      const container = $("#subjectValues");
+      container.innerHTML = metrics.map((metric) => `
+        <div class="field">
+          <label for="subject-${metric.subjectKey}">${metric.label}</label>
+          <input id="subject-${metric.subjectKey}" data-subject-key="${metric.subjectKey}" type="number" step="any" value="${escapeAttr(state.subjectValues[metric.subjectKey] ?? "")}">
+        </div>
+      `).join("");
+    }
+
+    function renderTargetInputs() {
+      const container = $("#targetValues");
+      container.innerHTML = metrics.map((metric) => `
+        <div class="field">
+          <label class="tooltip-label" for="target-${metric.targetKey}">
+            ${metric.targetLabel}
+            <span class="tip" tabindex="0" data-tip="${escapeAttr(metric.tooltip)}">?</span>
+          </label>
+          <input id="target-${metric.targetKey}" data-target-key="${metric.targetKey}" type="number" step="any" value="${escapeAttr(state.targetValues[metric.targetKey] ?? "")}">
+        </div>
+      `).join("");
+    }
+
+    function syncCompInput(input) {
+      const index = Number(input.dataset.compIndex);
+      const field = input.dataset.compField;
+      const config = compFields.find((item) => item.key === field);
+      if (!state.comps[index] || !config) return;
+      state.comps[index][field] = config.type === "number" ? normalizeNumber(input.value) : input.value.trim();
+    }
+
+    function syncSubjectInput(input) {
+      state.subjectValues[input.dataset.subjectKey] = normalizeNumber(input.value);
+    }
+
+    function syncTargetInput(input) {
+      state.targetValues[input.dataset.targetKey] = normalizeNumber(input.value);
+    }
+
+    function syncAllEditableData() {
+      $$("[data-comp-field]").forEach(syncCompInput);
+      $$("[data-subject-key]").forEach(syncSubjectInput);
+      $$("[data-target-key]").forEach(syncTargetInput);
+      state.subjectName = subjectNameInput.value.trim();
+    }
+
+    function calculateMarketAverages() {
+      const averages = {};
+      metrics.forEach((metric) => {
+        const values = state.comps
+          .map((comp) => normalizeNumber(comp[metric.key]))
+          .filter((value) => value !== null);
+        averages[metric.key] = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+      });
+      state.marketAverages = averages;
+    }
+
+    function getStatus(metric, subjectValue, targetValue) {
+      if (subjectValue === null || targetValue === null) {
+        return { state: "gray", label: "—", met: null };
+      }
+      const met = metric.direction === "max" ? subjectValue <= targetValue : subjectValue >= targetValue;
+      return {
+        state: met ? "success" : "danger",
+        label: met ? "✓ Meets Target" : "✗ Below Target",
+        met
+      };
+    }
+
+    function calculateStatusesAndGrade() {
+      const statuses = metrics.map((metric) => {
+        const subjectValue = normalizeNumber(state.subjectValues[metric.subjectKey]);
+        const targetValue = normalizeNumber(state.targetValues[metric.targetKey]);
+        const average = state.marketAverages[metric.key];
+        const status = getStatus(metric, subjectValue, targetValue);
+        const marketPercent = average && subjectValue !== null ? (subjectValue / average) * 100 : null;
+        return { metric, subjectValue, targetValue, average, status, marketPercent };
+      });
+
+      const scorable = statuses.filter((item) => item.status.met !== null);
+      const met = scorable.filter((item) => item.status.met).length;
+      const percent = scorable.length ? (met / scorable.length) * 100 : null;
+      state.statuses = statuses;
+      state.grade = {
+        letter: gradeFromPercent(percent),
+        percent,
+        met,
+        total: scorable.length
+      };
+    }
+
+    function gradeFromPercent(percent) {
+      if (percent === null) return "-";
+      if (percent >= 90) return "A";
+      if (percent >= 75) return "B";
+      if (percent >= 60) return "C";
+      if (percent >= 40) return "D";
+      return "F";
+    }
+
+    async function analyzeDeal() {
+      clearError(analyzeError);
+      clearError(summaryError);
+      syncAllEditableData();
+      if (!state.comps.length) {
+        showError(analyzeError, "Add at least one comp before analyzing the deal.");
+        return;
+      }
+      calculateMarketAverages();
+      calculateStatusesAndGrade();
+      renderReport();
+      goToStep(3);
+      await generateSummary();
+    }
+
+    function renderReport() {
+      $("#reportSubject").textContent = state.subjectName ? `Subject Property: ${state.subjectName}` : "Subject Property: Not specified";
+      renderMarketTable();
+      renderGrade();
+      renderBars();
+    }
+
+    function renderMarketTable() {
+      $("#marketTableBody").innerHTML = state.statuses.map((item) => `
+        <tr>
+          <td><strong>${item.metric.label}</strong></td>
+          <td>${formatValue(item.average, item.metric)}</td>
+          <td>${formatValue(item.subjectValue, item.metric)}</td>
+          <td>${formatValue(item.targetValue, item.metric)}</td>
+          <td><span class="badge ${item.status.state}">${item.status.label}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderGrade() {
+      const grade = state.grade;
+      $("#gradeLetter").textContent = grade.letter;
+      $("#gradeScore").textContent = grade.percent === null
+        ? "No scorable targets"
+        : `${Math.round(grade.percent)}% of targets met (${grade.met}/${grade.total})`;
+    }
+
+    function renderBars() {
+      $("#barChart").innerHTML = state.statuses.map((item) => {
+        const rawPercent = item.marketPercent;
+        const width = rawPercent === null ? 0 : Math.min(Math.max(rawPercent, 0), 150) / 1.5;
+        const fillClass = item.status.state === "success" ? "success" : item.status.state === "danger" ? "danger" : "";
+        const valueLabel = rawPercent === null ? "—" : `${Math.round(rawPercent)}%`;
+        return `
+          <div class="bar-row">
+            <div class="bar-label">${item.metric.label}</div>
+            <div class="bar-track" aria-label="${item.metric.label}: ${valueLabel} of market average">
+              <div class="bar-fill ${fillClass}" style="width: ${width}%"></div>
+            </div>
+            <div class="bar-value">${valueLabel}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function generateSummary() {
+      const summaryBox = $("#summaryBox");
+      summaryBox.innerHTML = `<span class="loading-line"><span class="spinner dark"></span>Generating deal summary...</span>`;
+      clearError(summaryError);
+
+      try {
+        const content = await callWorker("/api/analyze-summary", {
+          subject_property: state.subjectName || null,
+          market_averages: state.marketAverages,
+          subject_values: state.subjectValues,
+          targets: state.targetValues,
+          statuses: state.statuses.map((item) => ({
+            metric: item.metric.label,
+            market_average: item.average,
+            subject_value: item.subjectValue,
+            target: item.targetValue,
+            status: item.status.label,
+            subject_as_percent_of_market_average: item.marketPercent
+          })),
+          grade: state.grade
+        });
+        summaryBox.textContent = content.trim();
+      } catch (error) {
+        summaryBox.textContent = "AI summary could not be generated. The calculated analysis above is still available.";
+        showError(summaryError, `Unable to generate AI summary: ${error.message}`);
+      }
+    }
+
+    function formatValue(value, metric) {
+      if (value === null || value === undefined || value === "") return "—";
+      const number = normalizeNumber(value);
+      if (number === null) return "—";
+      if (metric && metric.key === "year_built") return String(Math.round(number));
+      const decimals = metric && Number.isInteger(metric.decimals) ? metric.decimals : 2;
+      const formatted = number.toLocaleString(undefined, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+      return `${metric && metric.prefix ? metric.prefix : ""}${formatted}${metric && metric.suffix ? metric.suffix : ""}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value);
+    }
+
+    workerUrlInput.addEventListener("input", () => {
+      state.workerBaseUrl = workerUrlInput.value.trim();
+    });
+
+    subjectNameInput.addEventListener("input", () => {
+      state.subjectName = subjectNameInput.value.trim();
+    });
+
+    parseButton.addEventListener("click", parseComps);
+    parseSubjectButton.addEventListener("click", parseSubjectProperty);
+
+    $("#backToStep1").addEventListener("click", () => goToStep(1));
+    $("#backToStep2").addEventListener("click", () => goToStep(2));
+    $("#exportReport").addEventListener("click", () => window.print());
+
+    $("#addComp").addEventListener("click", () => {
+      syncAllEditableData();
+      state.comps.push(blankComp());
+      renderCompCards();
+      updateCompCount();
+    });
+
+    $("#compCards").addEventListener("input", (event) => {
+      const input = event.target.closest("[data-comp-field]");
+      if (!input) return;
+      syncCompInput(input);
+      if (input.dataset.compField === "address") {
+        const title = $(`[data-card-title="${input.dataset.compIndex}"]`);
+        if (title) title.textContent = input.value.trim() || `Comp ${Number(input.dataset.compIndex) + 1}`;
+      }
+    });
+
+    $("#compCards").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-delete-comp]");
+      if (!button) return;
+      const index = Number(button.dataset.deleteComp);
+      state.comps.splice(index, 1);
+      renderCompCards();
+      updateCompCount();
+    });
+
+    $("#subjectValues").addEventListener("input", (event) => {
+      const input = event.target.closest("[data-subject-key]");
+      if (input) syncSubjectInput(input);
+    });
+
+    $("#targetValues").addEventListener("input", (event) => {
+      const input = event.target.closest("[data-target-key]");
+      if (input) syncTargetInput(input);
+    });
+
+    $("#analyzeButton").addEventListener("click", analyzeDeal);
+
+    renderStep2();
+  </script>
+</body>
+</html>
